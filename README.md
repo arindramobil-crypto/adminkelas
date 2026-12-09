@@ -23,3 +23,128 @@ Aplikasi web berbasis **PHP 8+ (Native PDO) + MySQL + Bootstrap 5** untuk pengel
    php migrations/seed_demo.php
    ```
 5. Akses melalui `http://localhost/adminkelas/`.
+
+---
+
+## Flowchart Aplikasi
+
+### 1. Alur Autentikasi & Routing 8 Peran Pengguna
+
+```mermaid
+flowchart TD
+    Start(["Pengguna Membuka Aplikasi"]) --> CekLogin{"Sudah Login?"}
+    CekLogin -- "Belum" --> LoginPage["Halaman Login (login.php)"]
+    LoginPage --> PublikJadwal["Akses Publik: Jadwal Pelajaran (/jadwal)"]
+    LoginPage --> SubmitLogin["Input Username & Password"]
+    SubmitLogin --> AuthCheck{"Validasi CSRF, Password & Role"}
+    AuthCheck -- "Gagal" --> LoginPage
+    AuthCheck -- "Berhasil" --> RoleRouter{"Deteksi Role (8 Peran)"}
+    CekLogin -- "Sudah" --> RoleRouter
+
+    RoleRouter -- "admin" --> DAdmin["Dashboard Operasional Admin"]
+    RoleRouter -- "kepsek" --> DKepsek["Dashboard Eksekutif Kepsek (Read-Only)"]
+    RoleRouter -- "kurikulum" --> DKur["Dashboard Wakasek Kurikulum"]
+    RoleRouter -- "kesiswaan / bk" --> DKes["Monitoring BK & Kesiswaan"]
+    RoleRouter -- "sarpras" --> DSar["Inventaris Masalah Sarpras"]
+    RoleRouter -- "guru" --> DGuru["Dashboard Guru & Jadwal Hari Ini"]
+    RoleRouter -- "siswa" --> DSiswa["Portal Siswa (/siswa/dashboard)"]
+
+    DAdmin --> Profil["Profil & Ubah Password (profil.php)"]
+    DKepsek --> Profil
+    DKur --> Profil
+    DKes --> Profil
+    DSar --> Profil
+    DGuru --> Profil
+    DSiswa --> Profil
+```
+
+### 2. Alur KBM Real-Time Guru (Form Terpadu 1 Layar)
+
+```mermaid
+flowchart TD
+    GStart(["Guru Login & Buka Dashboard"]) --> JadwalHari["Lihat Jadwal Mengajar Hari Ini"]
+    JadwalHari --> BukaForm["Klik Isi KBM Sekarang (/guru/jurnal/create)"]
+    BukaForm --> AutoScan["Kartu 1: Auto Check-In Waktu & Tangkap GPS Kelas"]
+    AutoScan --> CekTelat{"Waktu Scan > jam_mulai + 15 Menit?"}
+    CekTelat -- "Ya" --> StatusTelat["Status Otomatis: Terlambat (+X menit)"]
+    CekTelat -- "Tidak" --> StatusHadir["Status Otomatis: Hadir Mengajar"]
+
+    StatusTelat --> Kartu2["Kartu 2: Isi Materi, Kegiatan & Foto Kamera"]
+    StatusHadir --> Kartu2
+    Kartu2 --> Kartu3["Kartu 3: Presensi Siswa (Semua Hadir / Tandai S, I, A, B)"]
+    Kartu3 --> Kartu4{"Kartu 4: Ada Permasalahan di Kelas?"}
+    Kartu4 -- "Ya" --> FormMasalah["Pilih Kategori, Siswa Terkait, Urgensi & Deskripsi"]
+    Kartu4 -- "Tidak" --> KlikSimpan["Klik 1 Tombol: Simpan Administrasi KBM"]
+    FormMasalah --> KlikSimpan
+
+    KlikSimpan --> DBTx["Transaksi Database Atomik"]
+    DBTx --> SaveJurnal["Simpan jurnal_kelas & presensi_siswa"]
+    DBTx --> SavePmg["Simpan presensi_mengajar_guru"]
+    DBTx --> SaveMasalah["Simpan permasalahan_kelas (jika dilaporkan)"]
+
+    SaveJurnal --> CekWA{"Notifikasi WA Aktif & Ada S/I/A/B?"}
+    CekWA -- "Ya" --> KirimWA["Kirim WhatsApp Otomatis ke Orang Tua"]
+    CekWA -- "Tidak" --> Selesai(["Selesai & Tampil di Monitoring Real-Time"])
+    KirimWA --> Selesai
+```
+
+### 3. Alur Piket Kelas, Konfirmasi Siswa & Eskalasi Permasalahan Lintas Bidang
+
+```mermaid
+flowchart LR
+    subgraph Kelas ["Aktivitas di Kelas"]
+        Siswa["Portal Siswa / Ketua Kelas"]
+        Guru["Guru Pengajar"]
+    end
+
+    subgraph Monitoring ["Monitoring & Piket Real-Time"]
+        KonfGuru["Konfirmasi Kehadiran Guru"]
+        Piket["Piket & Guru Pengganti (/admin/piket-kelas)"]
+        DashAdmin["Dashboard Admin & Kurikulum"]
+    end
+
+    subgraph Eskalasi ["Distribusi Masalah Otomatis per Bidang"]
+        KatDis["Kedisiplinan / Bolos"] --> BK["BK & Kesiswaan + Alert Alpa >= 3x"]
+        KatBel["Kesulitan Belajar"] --> Kur["Wakasek Kurikulum"]
+        KatSar["Sarana & Prasarana + Foto Bukti"] --> Sar["Wakasek Sarpras + Estimasi Perbaikan"]
+        KatWali["Semua Masalah Kelas Binaan"] --> Wali["Wali Kelas (/guru/masalah-kelas-binaan)"]
+    end
+
+    subgraph Output ["Pimpinan & Bukti Fisik"]
+        Kepsek["Dashboard Eksekutif Kepala Sekolah"]
+        Laporan["Laporan & Rekap: Cetak PDF & Export Excel"]
+    end
+
+    Siswa -- "Guru Belum Hadir / Kosong" --> KonfGuru
+    KonfGuru --> Piket
+    Piket -- "Catat Guru Pengganti / Tugas Mandiri" --> DashAdmin
+    Siswa -- "Lapor Kerusakan Fasilitas" --> KatSar
+
+    Guru -- "Simpan Jurnal & Masalah" --> KatDis
+    Guru -- "Simpan Jurnal & Masalah" --> KatBel
+    Guru -- "Simpan Jurnal & Masalah" --> KatSar
+    Guru -- "Simpan Jurnal & Masalah" --> KatWali
+
+    BK -- "Catat Pembinaan -> Selesai" --> Laporan
+    Kur -- "Tindak Lanjut -> Selesai" --> Laporan
+    Sar -- "Update Perbaikan -> Selesai" --> Laporan
+    Wali -- "Tindak Lanjut -> Selesai" --> Laporan
+
+    DashAdmin --> Kepsek
+    BK --> Kepsek
+    Sar --> Kepsek
+    Kur --> Kepsek
+```
+
+### 4. Matriks Hak Akses Menu per Role
+
+| Role | Dashboard Utama | Kelola Master & Jadwal | Piket & Pengganti | Permasalahan Kelas | Laporan PDF/Excel | Profil & Password |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `/admin/index.php` | Penuh (+ Manajemen User & Pengaturan) | Penuh | Semua Kategori | Penuh | Ya |
+| **Kepala Sekolah** | `/kepsek/dashboard` | Read-Only Monitoring | Monitoring | Read-Only (Urgensi Tinggi) | Penuh | Ya |
+| **Waka Kurikulum** | `/kurikulum/dashboard` | Kelas, Mapel, Siswa (+ Generate Akun), Jadwal | Penuh | Khusus Kesulitan Belajar | Penuh | Ya |
+| **Waka Kesiswaan** | `/kesiswaan/monitoring` | Data Siswa | Penuh | Khusus Disiplin/Bolos | Sesuai Bidang | Ya |
+| **Guru BK** | `/kesiswaan/monitoring` | - | - | Khusus Disiplin/Bolos | Sesuai Bidang | Ya |
+| **Waka Sarpras** | `/sarpras/inventaris-masalah` | - | - | Khusus Sarana & Prasarana | Sesuai Bidang | Ya |
+| **Guru / Wali Kelas** | `/guru/index.php` | Jadwal Mengajar & Form KBM 1 Layar | - | Kelas Binaan & Laporan Sendiri | Jurnal & Kelas Binaan | Ya |
+| **Siswa** | `/siswa/dashboard` | Jadwal Pelajaran (`/jadwal`) | Konfirmasi Guru | Lapor Fasilitas ke Sarpras | Rekap Pribadi | Ya |
