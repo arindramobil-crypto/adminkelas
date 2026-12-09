@@ -1,0 +1,15 @@
+# Matikan directory listing di folder uploads
+Options -Indexes
+
+# Blokir eksekusi segala jenis script berbahaya di folder uploads
+<FilesMatch "\.(php|phtml|phar|php[0-9]|cgi|pl|py|jsp|asp|aspx|sh|exe|bat|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Matikan PHP engine bila Apache memakai mod_php
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>

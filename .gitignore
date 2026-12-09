@@ -1,0 +1,17 @@
+# Uploads (simpan hanya aturan .htaccess, abaikan file hasil unggahan)
+uploads/dokumentasi/*
+uploads/masalah/*
+uploads/profil/*
+uploads/logo/*
+!uploads/.htaccess
+
+# Environment & logs
+.env
+*.log
+*.bak
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

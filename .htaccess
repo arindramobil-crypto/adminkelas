@@ -1,0 +1,31 @@
+# Matikan directory listing di seluruh aplikasi
+Options -Indexes
+
+# Blokir akses ke file sensitif (SQL, konfigurasi, log, hidden files)
+<FilesMatch "(^\.|database\.sql$|\.(sql|log|ini|bak|env|sh)$)">
+    Require all denied
+</FilesMatch>
+
+# Header keamanan dasar (aman di shared hosting / cPanel Apache 2.4)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Clean URL untuk fitur KBM, Jadwal, Pimpinan & Permasalahan Kelas
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^profil/?$ profil.php [L,QSA]
+    RewriteRule ^jadwal/?$ jadwal.php [L,QSA]
+    RewriteRule ^guru/jadwal/?$ guru/jadwal.php [L,QSA]
+    RewriteRule ^siswa/dashboard/?$ siswa/index.php [L,QSA]
+    RewriteRule ^kepsek/dashboard/?$ kepsek/index.php [L,QSA]
+    RewriteRule ^kurikulum/dashboard/?$ kurikulum/index.php [L,QSA]
+    RewriteRule ^kesiswaan/monitoring/?$ kesiswaan/index.php [L,QSA]
+    RewriteRule ^sarpras/inventaris-masalah/?$ sarpras/index.php [L,QSA]
+    RewriteRule ^admin/piket-kelas/?$ admin/piket_kelas.php [L,QSA]
+    RewriteRule ^admin/permasalahan/?$ admin/permasalahan.php [L,QSA]
+    RewriteRule ^guru/masalah-kelas-binaan/?$ guru/masalah_kelas_binaan.php [L,QSA]
+    RewriteRule ^guru/jurnal/create/?$ guru/jurnal_create.php [L,QSA]
+</IfModule>

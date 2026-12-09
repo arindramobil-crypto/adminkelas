@@ -1,0 +1,188 @@
+:root {
+  --sidebar-width: 260px;
+  --sidebar-bg: #0f172a;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: #2563eb;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Login */
+.login-page {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+}
+.login-card {
+  max-width: 420px;
+  border-radius: 1rem;
+}
+.login-brand-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+
+/* App shell & sidebar */
+aside.offcanvas-lg.app-sidebar {
+  --bs-offcanvas-bg: var(--sidebar-bg);
+  --bs-offcanvas-color: #e2e8f0;
+  background-color: var(--sidebar-bg) !important;
+  color: #e2e8f0;
+  width: var(--sidebar-width) !important;
+  flex-shrink: 0;
+}
+
+aside.offcanvas-lg.app-sidebar .offcanvas-header,
+aside.offcanvas-lg.app-sidebar .offcanvas-body {
+  background-color: var(--sidebar-bg);
+  color: #e2e8f0;
+}
+
+aside.offcanvas-lg.app-sidebar .offcanvas-body {
+  height: 100%;
+  overflow: hidden;
+}
+
+aside.offcanvas-lg.app-sidebar nav.nav {
+  overflow-y: auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+@media (min-width: 992px) {
+  aside.offcanvas-lg.app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--sidebar-bg) !important;
+  }
+}
+
+.sidebar-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--sidebar-active);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.sidebar-link {
+  color: #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.46rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  background-color: var(--sidebar-hover);
+  color: #fff;
+}
+
+.sidebar-link.active {
+  background-color: var(--sidebar-active);
+  color: #fff;
+  font-weight: 500;
+}
+
+.avatar-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.35);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.app-topbar {
+  min-height: 56px;
+  z-index: 1020;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.card {
+  border-color: rgba(15, 23, 42, 0.08);
+  border-radius: 0.75rem;
+}
+
+/* Pastikan kartu KPI dengan border-start border-4 hanya menebalkan sisi kiri */
+.card.border-start.border-4 {
+  border-top-width: 1px !important;
+  border-right-width: 1px !important;
+  border-bottom-width: 1px !important;
+  border-top-color: rgba(15, 23, 42, 0.08) !important;
+  border-right-color: rgba(15, 23, 42, 0.08) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.table td, .table th {
+  vertical-align: middle;
+}
+
+.table-matrix {
+  font-size: 0.78rem;
+}
+.table-matrix .col-day {
+  min-width: 24px;
+  padding: 0.2rem 0.15rem;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  .app-sidebar, .app-topbar, .app-footer, .navbar, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .app-main {
+    padding: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .table-responsive {
+    overflow: visible !important;
+  }
+  .table-matrix {
+    font-size: 9pt !important;
+  }
+  .table-matrix th, .table-matrix td {
+    padding: 2px 3px !important;
+    border-color: #333 !important;
+  }
+  .ttd-block {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
